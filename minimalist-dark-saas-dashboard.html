@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS // SYSTEM</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontSize: { 'xxs': ['0.65rem', { lineHeight: '1rem' }] }
+    }
+  }
+}
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050508; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+  @keyframes loading {
+    0% { width: 0% }
+    50% { width: 80% }
+    100% { width: 40% }
+  }
+  @keyframes ping {
+    75%, 100% { transform: scale(2); opacity: 0; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-ping { animation: ping 1s cubic-bezier(0,0,0.2,1) infinite; }
+  .animate-pulse { animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+  .animate-spin { animation: spin 1s linear infinite; }
+  .animate-fadeIn { animation: fadeIn 0.15s ease-out; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ─── Lucide Icons (inline SVG) ────────────────────────────────────────────────
+const Icon = ({ d, d2, d3, size = 16, className = '', strokeWidth = 2, viewBox = '0 0 24 24', children }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox={viewBox}
+    fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
+    className={className}>
+    {d && <path d={d}/>}
+    {d2 && <path d={d2}/>}
+    {d3 && <path d={d3}/>}
+    {children}
+  </svg>
+);
+
+const Terminal = ({className,size}) => <Icon size={size} className={className} d="M4 17l6-6-6-6" d2="M12 19h8"/>;
+const Zap = ({className,size}) => <Icon size={size} className={className} d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>;
+const ArrowRight = ({className,size}) => <Icon size={size} className={className} d="M5 12h14" d2="M12 5l7 7-7 7"/>;
+const Shield = ({className,size}) => <Icon size={size} className={className} d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>;
+const Eye = ({className,size}) => <Icon size={size} className={className} d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"><circle cx="12" cy="12" r="3"/></Icon>;
+const EyeOff = ({className,size}) => <Icon size={size} className={className} d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" d2="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" d3="M1 1l22 22"><line x1="1" y1="1" x2="22" y2="22" stroke="currentColor" strokeWidth="2"/></Icon>;
+const Activity = ({className,size}) => <Icon size={size} className={className} d="M22 12h-4l-3 9L9 3l-3 9H2"/>;
+const BarChart2 = ({className,size}) => <Icon size={size} className={className}><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></Icon>;
+const Settings = ({className,size}) => <Icon size={size} className={className} d="M12 15a3 3 0 100-6 3 3 0 000 6z"><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></Icon>;
+const Server = ({className,size}) => <Icon size={size} className={className} d="M2 2h20v8H2z" d2="M2 14h20v8H2z"><line x1="6" y1="6" x2="6.01" y2="6" stroke="currentColor" strokeWidth="2"/><line x1="6" y1="18" x2="6.01" y2="18" stroke="currentColor" strokeWidth="2"/></Icon>;
+const LogOut = ({className,size}) => <Icon size={size} className={className} d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" d2="M16 17l5-5-5-5" d3="M21 12H9"/>;
+const Search = ({className,size}) => <Icon size={size} className={className}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" strokeWidth="2"/></Icon>;
+const Flame = ({className,size}) => <Icon size={size} className={className} d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 01-7 7 7 7 0 01-7-7c0-1.507.333-2.078 1.5-3.5z"/>;
+const X = ({className,size}) => <Icon size={size} className={className} d="M18 6L6 18" d2="M6 6l12 12"/>;
+const Layers = ({className,size}) => <Icon size={size} className={className} d="M12 2L2 7l10 5 10-5-10-5z" d2="M2 17l10 5 10-5" d3="M2 12l10 5 10-5"/>;
+const Database = ({className,size}) => <Icon size={size} className={className}><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" stroke="currentColor" strokeWidth="2" fill="none"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" stroke="currentColor" strokeWidth="2" fill="none"/></Icon>;
+const Sliders = ({className,size}) => <Icon size={size} className={className} d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"><line x1="1" y1="14" x2="7" y2="14" stroke="currentColor" strokeWidth="2"/><line x1="9" y1="8" x2="15" y2="8" stroke="currentColor" strokeWidth="2"/><line x1="17" y1="16" x2="23" y2="16" stroke="currentColor" strokeWidth="2"/></Icon>;
+const Play = ({className,size}) => <Icon size={size} className={className}><polygon points="5 3 19 12 5 21 5 3"/></Icon>;
+const Square = ({className,size}) => <Icon size={size} className={className}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></Icon>;
+const AlertCircle = ({className,size}) => <Icon size={size} className={className}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" strokeWidth="2"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" strokeWidth="2"/></Icon>;
+const RefreshCw = ({className,size}) => <Icon size={size} className={className} d="M23 4v6h-6" d2="M1 20v-6h6"><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/></Icon>;
+const BarChart = ({className,size}) => <Icon size={size} className={className}><line x1="18" y1="20" x2="18" y2="10" stroke="currentColor" strokeWidth="2"/><line x1="12" y1="20" x2="12" y2="4" stroke="currentColor" strokeWidth="2"/><line x1="6" y1="20" x2="6" y2="14" stroke="currentColor" strokeWidth="2"/></Icon>;
+const Gauge = ({className,size}) => <Icon size={size} className={className} d="M12 2a10 10 0 110 20A10 10 0 0112 2z" d2="M12 12l4.24-4.24"><path d="M12 6v2M6 12H4M8.93 8.93L7.51 7.51M15.07 8.93l1.42-1.42" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/></Icon>;
+const Globe = ({className,size}) => <Icon size={size} className={className}><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" strokeWidth="2"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke="currentColor" strokeWidth="2" fill="none"/></Icon>;
+const ShieldCheck = ({className,size}) => <Icon size={size} className={className} d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"><polyline points="9 12 11 14 15 10" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></Icon>;
+const ArrowUpRight = ({className,size}) => <Icon size={size} className={className} d="M7 17L17 7" d2="M7 7h10v10"/>;
+const ArrowDownRight = ({className,size}) => <Icon size={size} className={className} d="M7 7l10 10" d2="M17 7v10H7"/>;
+const Check = ({className,size}) => <Icon size={size} className={className} d="M20 6L9 17l-5-5"/>;
+const CheckCircle = ({className,size}) => <Icon size={size} className={className}><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/><polyline points="22 4 12 14.01 9 11.01" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></Icon>;
+const Copy = ({className,size}) => <Icon size={size} className={className}><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" strokeWidth="2" fill="none"/></Icon>;
+const Cpu = ({className,size}) => <Icon size={size} className={className}><rect x="9" y="9" width="6" height="6"/><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="9" y1="2" x2="9" y2="6" stroke="currentColor" strokeWidth="2"/><line x1="15" y1="2" x2="15" y2="6" stroke="currentColor" strokeWidth="2"/><line x1="9" y1="18" x2="9" y2="22" stroke="currentColor" strokeWidth="2"/><line x1="15" y1="18" x2="15" y2="22" stroke="currentColor" strokeWidth="2"/><line x1="2" y1="9" x2="6" y2="9" stroke="currentColor" strokeWidth="2"/><line x1="2" y1="15" x2="6" y2="15" stroke="currentColor" strokeWidth="2"/><line x1="18" y1="9" x2="22" y2="9" stroke="currentColor" strokeWidth="2"/><line x1="18" y1="15" x2="22" y2="15" stroke="currentColor" strokeWidth="2"/></Icon>;
+const ShieldAlert = ({className,size}) => <Icon size={size} className={className} d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" strokeWidth="2"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" strokeWidth="2"/></Icon>;
+
+// ─── Theme Configs ─────────────────────────────────────────────────────────────
+const themeConfigs = {
+  cyan: { text: 'text-cyan-400', bg: 'bg-cyan-400', border: 'border-cyan-500/20', glow: 'shadow-[0_0_20px_-5px_rgba(34,211,238,0.3)]', name: 'cyan' },
+  emerald: { text: 'text-emerald-400', bg: 'bg-emerald-500', border: 'border-emerald-500/20', glow: 'shadow-[0_0_20px_-5px_rgba(16,185,129,0.3)]', name: 'emerald' },
+  violet: { text: 'text-violet-400', bg: 'bg-violet-500', border: 'border-violet-500/20', glow: 'shadow-[0_0_20px_-5px_rgba(139,92,246,0.3)]', name: 'violet' },
+  amber: { text: 'text-amber-400', bg: 'bg-amber-500', border: 'border-amber-500/20', glow: 'shadow-[0_0_20px_-5px_rgba(245,158,11,0.3)]', name: 'amber' },
+};
+
+// ─── Login ─────────────────────────────────────────────────────────────────────
+function Login({ onLogin, accent }) {
+  const [email, setEmail] = React.useState('admin@nexus.ai');
+  const [password, setPassword] = React.useState('••••••••');
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [booting, setBooting] = React.useState(false);
+  const [bootText, setBootText] = React.useState('');
+
+  const bootSequence = [
+    'Initializing secure cryptographic layer...',
+    'Establishing handshake with core-node-04...',
+    'Loading telemetry analytics engine...',
+    'Authentication verified. Accessing Command Dashboard...',
+  ];
+
+  const handleLogin = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setBooting(true);
+    bootSequence.forEach((text, index) => {
+      setTimeout(() => {
+        setBootText(text);
+        if (index === bootSequence.length - 1) {
+          setTimeout(() => { onLogin(); }, 1000);
+        }
+      }, (index + 1) * 800);
+    });
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#050505] text-zinc-100 p-4 selection:bg-zinc-800 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-[0.03]" />
+      <div className={`absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 blur-[120px] rounded-full opacity-10 pointer-events-none ${accent.bg}`} />
+
+      <div className="w-full max-w-md space-y-8 z-10">
+        <div className="text-center space-y-2 group">
+          <div className={`inline-flex p-3 bg-zinc-900 border border-zinc-800 rounded-xl mb-2 group-hover:scale-105 transition-all duration-300 shadow-md ${accent.glow}`}>
+            <Terminal className={`h-8 w-8 ${accent.text} animate-pulse`} size={32}/>
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 via-zinc-200 to-zinc-400">
+            NEXUS <span className={accent.text}>//</span> SYSTEM
+          </h1>
+          <p className="text-sm text-zinc-500 tracking-wide font-mono">INTELLIGENT COMMAND & TELEMETRY</p>
+        </div>
+
+        {booting ? (
+          <div className="bg-zinc-900/40 border border-zinc-800/80 backdrop-blur-md rounded-2xl p-6 shadow-xl font-mono text-sm space-y-4">
+            <div className="flex items-center space-x-2 border-b border-zinc-800 pb-3 mb-2">
+              <div className="h-3 w-3 rounded-full bg-red-500/30" />
+              <div className="h-3 w-3 rounded-full bg-yellow-500/30" />
+              <div className="h-3 w-3 rounded-full bg-green-500/30" />
+              <span className="text-zinc-600 text-xs ml-2">boot_agent.sh</span>
+            </div>
+            <div className="space-y-2 h-28 overflow-y-auto scrollbar-none flex flex-col justify-end">
+              <p className="text-zinc-400">&gt;_ systemctl start nexus</p>
+              <p className={`text-emerald-400 animate-pulse font-semibold flex items-center gap-2`}>
+                <Zap className="h-4 w-4" size={16}/> {bootText}
+              </p>
+            </div>
+            <div className="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden mt-4">
+              <div className={`h-full ${accent.bg}`} style={{ width: '40%', animation: 'loading 4s ease-in-out infinite' }}></div>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-zinc-900/30 border border-zinc-900/80 backdrop-blur-lg rounded-2xl p-8 shadow-2xl space-y-6 relative group">
+            <div className="space-y-2">
+              <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                <span>Access Node</span>
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 focus:border-zinc-700 rounded-lg py-3 px-4 text-zinc-100 placeholder-zinc-700 outline-none transition duration-200 text-sm font-mono focus:ring-1 focus:ring-zinc-700"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-mono uppercase tracking-wider text-zinc-400">Security Cipher</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-zinc-950 border border-zinc-800 focus:border-zinc-700 rounded-lg py-3 px-4 pr-11 text-zinc-100 placeholder-zinc-700 outline-none transition duration-200 text-sm font-mono focus:ring-1 focus:ring-zinc-700"
+                  required
+                />
+                <button type="button" onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300">
+                  {showPassword ? <EyeOff className="h-4 w-4" size={16}/> : <Eye className="h-4 w-4" size={16}/>}
+                </button>
+              </div>
+            </div>
+            <button type="button" onClick={handleLogin}
+              className={`w-full ${accent.bg} hover:brightness-110 active:scale-[0.99] transition-all text-zinc-950 font-semibold py-3.5 rounded-lg text-sm flex items-center justify-center gap-2 font-mono uppercase tracking-wider group shadow-lg ${accent.glow}`}>
+              Initialize Node <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" size={16}/>
+            </button>
+            <div className="border-t border-zinc-900 mt-6 pt-4 text-center">
+              <div className="flex justify-center items-center gap-1.5 text-zinc-500 text-xs font-mono">
+                <Shield className="h-3.5 w-3.5" size={14}/> End-to-end telemetry encryption
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="text-center text-xs font-mono text-zinc-600 mt-8">
+          SYS_REV: v3.4.1 // DEPLOYED_REGION: AP_EAST_1
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Onboarding ────────────────────────────────────────────────────────────────
+function Onboarding({ onComplete, accent }) {
+  const [step, setStep] = React.useState(1);
+  const [orgName, setOrgName] = React.useState('Nebula Dynamics');
+  const [serverRegion, setServerRegion] = React.useState('global-v4');
+  const [features, setFeatures] = React.useState(['monitoring', 'autoscaling']);
+
+  const toggleFeature = (id) => {
+    setFeatures(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
+  };
+
+  const handleNext = () => {
+    if (step < 3) setStep(step + 1);
+    else onComplete();
+  };
+
+  return (
+    <div className="flex min-h-screen bg-[#020203] text-zinc-100 items-center justify-center p-6 relative">
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-[0.02]" />
+
+      <div className="w-full max-w-2xl bg-zinc-950 border border-zinc-900 rounded-2xl p-8 shadow-2xl relative">
+        {/* Progress Tracker */}
+        <div className="flex items-center justify-between mb-10">
+          {[1, 2, 3].map((num) => (
+            <div key={num} className="flex items-center">
+              <div className={`h-9 w-9 rounded-lg border flex items-center justify-center text-sm font-mono transition-all duration-300 ${
+                step >= num ? `${accent.bg} border-transparent text-zinc-950 font-bold` : 'border-zinc-800 bg-zinc-900/50 text-zinc-500'
+              }`}>
+                {step > num ? <Check className="h-4 w-4" size={16}/> : `0${num}`}
+              </div>
+              {num < 3 && (
+                <div className={`w-24 md:w-40 h-[2px] transition-all duration-500 mx-2 ${step > num ? accent.bg : 'bg-zinc-800'}`} />
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Step 1 */}
+        {step === 1 && (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                <Cpu className={`h-6 w-6 ${accent.text}`} size={24}/> Configure Workloads
+              </h2>
+              <p className="text-sm text-zinc-400 font-mono">Allocate provisioned hyper-threading limits for operations.</p>
+            </div>
+            <div className="space-y-4 pt-4">
+              <div className="space-y-2">
+                <label className="text-xs font-mono text-zinc-400 uppercase">Deployment Target</label>
+                <div className="grid grid-cols-2 gap-3">
+                  {['global-v4', 'local-edge', 'dedicated-node'].map((region) => (
+                    <button key={region} type="button" onClick={() => setServerRegion(region)}
+                      className={`border p-4 rounded-xl text-left transition-all duration-200 hover:bg-zinc-900/40 font-mono text-sm uppercase relative ${
+                        serverRegion === region ? 'border-zinc-700 bg-zinc-900 shadow-md' : 'border-zinc-900 bg-transparent text-zinc-500'
+                      }`}>
+                      {serverRegion === region && <div className={`absolute top-2 right-2 h-2 w-2 rounded-full ${accent.bg}`} />}
+                      {region.replace('-', ' ')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-mono text-zinc-400 uppercase">Workspace Identifier</label>
+                <input type="text" value={orgName} onChange={(e) => setOrgName(e.target.value)}
+                  className="w-full bg-zinc-900/60 border border-zinc-800 rounded-lg p-3 text-sm text-zinc-200 outline-none focus:border-zinc-700"/>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2 */}
+        {step === 2 && (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                <Database className={`h-6 w-6 ${accent.text}`} size={24}/> Initialize Subsystems
+              </h2>
+              <p className="text-sm text-zinc-400 font-mono">Load standard application modules into active memory.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+              {[
+                { id: 'monitoring', title: 'Telemetry Node', desc: 'Real-time state verification', Icon: Activity },
+                { id: 'autoscaling', title: 'Auto Scaler', desc: 'Auto instance replication', Icon: Server },
+                { id: 'guards', title: 'Deep Packet Audit', desc: 'DDoS isolation threshold', Icon: ShieldAlert },
+              ].map((item) => {
+                const isChecked = features.includes(item.id);
+                return (
+                  <button key={item.id} onClick={() => toggleFeature(item.id)}
+                    className={`p-4 border rounded-xl flex items-start gap-4 text-left transition-all duration-200 relative ${
+                      isChecked ? 'border-zinc-700 bg-zinc-900 shadow-lg' : 'border-zinc-900 bg-transparent text-zinc-500 hover:bg-zinc-900/20'
+                    }`}>
+                    <div className={`p-2 rounded-lg border border-zinc-800 ${isChecked ? accent.text : 'text-zinc-600'}`}>
+                      <item.Icon className="h-5 w-5" size={20}/>
+                    </div>
+                    <div>
+                      <div className={`text-sm font-semibold font-mono ${isChecked ? 'text-zinc-200' : 'text-zinc-500'}`}>{item.title}</div>
+                      <div className="text-xs text-zinc-500 mt-1">{item.desc}</div>
+                    </div>
+                    {isChecked && <div className={`absolute top-4 right-4 h-2 w-2 rounded-full ${accent.bg}`} />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 3 */}
+        {step === 3 && (
+          <div className="space-y-6 text-center py-6">
+            <div className={`inline-flex p-4 rounded-full bg-zinc-900 border border-zinc-800 animate-pulse ${accent.text} mb-2`}>
+              <Server className="h-10 w-10" size={40}/>
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold tracking-tight text-white">Initialization Ready</h2>
+              <p className="text-sm text-zinc-400 max-w-md mx-auto font-mono">
+                Workload config parsed for <span className={accent.text}>{orgName}</span>. Ready for kernel bootstrapping.
+              </p>
+            </div>
+            <div className="bg-zinc-900/40 p-4 rounded-xl border border-zinc-800 font-mono text-left text-xs max-w-md mx-auto space-y-1 text-zinc-500">
+              <p>&gt; sys_id: {orgName.toLowerCase().replace(' ', '_')}</p>
+              <p>&gt; load_profile: {features.join(',')}</p>
+              <p>&gt; edge_tier: {serverRegion}</p>
+              <p className={`${accent.text} mt-2 animate-pulse`}>&gt; status: waiting_execution</p>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between mt-12 pt-4 border-t border-zinc-900">
+          <button onClick={() => setStep(prev => Math.max(1, prev - 1))} disabled={step === 1}
+            className="text-sm font-mono text-zinc-500 hover:text-zinc-300 disabled:opacity-30 disabled:pointer-events-none transition">
+            Back
+          </button>
+          <button onClick={handleNext}
+            className={`font-mono text-sm py-2.5 px-6 rounded-lg ${accent.bg} hover:brightness-110 font-bold text-zinc-950 flex items-center gap-2 group shadow-lg ${accent.glow}`}>
+            {step === 3 ? 'Execute Boot' : 'Continue'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" size={16}/>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Sidebar ───────────────────────────────────────────────────────────────────
+function Sidebar({ currentView, onNavigate, accent, onLogout, openPalette }) {
+  const links = [
+    { id: 'dashboard', name: 'Command Grid', Icon: Activity },
+    { id: 'analytics', name: 'Telemetry', Icon: BarChart2 },
+    { id: 'settings', name: 'Configuration', Icon: Settings },
+  ];
+
+  return (
+    <div className="w-64 bg-[#050507] border-r border-zinc-900 flex flex-col justify-between h-screen sticky top-0 font-mono text-zinc-400 select-none" style={{minWidth:'256px'}}>
+      <div className="flex-1 py-6 flex flex-col space-y-8">
+        <div className="px-6 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className={`p-1.5 rounded-md bg-zinc-900 border border-zinc-800 ${accent.text}`}>
+              <Terminal className="h-4 w-4 animate-pulse" size={16}/>
+            </div>
+            <span className="font-bold text-sm tracking-widest text-zinc-100">NEXUS</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="relative flex h-2 w-2">
+              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${accent.bg} opacity-75`}></span>
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${accent.bg}`}></span>
+            </span>
+          </div>
+        </div>
+
+        <div className="px-4">
+          <button onClick={openPalette}
+            className="w-full flex items-center justify-between bg-zinc-950 border border-zinc-900 hover:border-zinc-800 rounded-lg p-2 text-xs text-zinc-500 transition duration-200 text-left group">
+            <span className="flex items-center gap-2">
+              <Server className="h-3.5 w-3.5 text-zinc-700" size={14}/>
+              <span>Prompt command...</span>
+            </span>
+            <kbd className="bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded text-xs group-hover:text-zinc-300">⌘K</kbd>
+          </button>
+        </div>
+
+        <nav className="px-3 space-y-1">
+          {links.map((link) => {
+            const isActive = currentView === link.id;
+            return (
+              <button key={link.id} onClick={() => onNavigate(link.id)}
+                className={`w-full flex items-center gap-3.5 py-3 px-3.5 rounded-lg text-sm font-semibold transition-all group relative ${
+                  isActive ? 'bg-zinc-900 text-zinc-100 border border-zinc-800 shadow-md' : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-900/40 border border-transparent'
+                }`}>
+                {isActive && <div className={`absolute left-0 top-3 h-4 w-1 rounded-r-lg ${accent.bg}`} />}
+                <link.Icon className={`h-4 w-4 transition-transform group-hover:scale-105 ${isActive ? accent.text : 'text-zinc-600'}`} size={16}/>
+                {link.name}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="p-4 border-t border-zinc-900 bg-zinc-950/40 space-y-4">
+        <div className="bg-zinc-900/20 p-3 rounded-lg border border-zinc-900 space-y-1.5 text-zinc-500" style={{fontSize:'0.65rem'}}>
+          <div className="flex justify-between">
+            <span>PING:</span>
+            <span className={`${accent.text} font-bold`}>14 ms</span>
+          </div>
+          <div className="flex justify-between">
+            <span>SYS CORE:</span>
+            <span className="text-zinc-400">OPTIMAL</span>
+          </div>
+          <div className="flex justify-between">
+            <span>MEM ALLOC:</span>
+            <span className="text-zinc-400">32.1GB / 64GB</span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-zinc-300">
+            <div className="h-8 w-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center font-bold text-xs text-zinc-400">A</div>
+            <div className="flex flex-col text-left">
+              <span className="text-xs font-semibold text-zinc-100">Admin_01</span>
+              <span className="text-zinc-600 uppercase" style={{fontSize:'0.6rem'}}>SYSOPER</span>
+            </div>
+          </div>
+          <button onClick={onLogout} title="Disconnect node"
+            className="p-2 rounded-lg border border-zinc-900 hover:border-zinc-800 text-zinc-500 hover:text-red-400 hover:bg-red-500/5 transition duration-200 flex justify-center items-center">
+            <LogOut className="h-4 w-4" size={16}/>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Command Palette ───────────────────────────────────────────────────────────
+function CommandPalette({ isOpen, onClose, accent, onThemeChange, onNavigate }) {
+  const [search, setSearch] = React.useState('');
+
+  React.useEffect(() => {
+    if (!isOpen) setSearch('');
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const commands = [
+    { name: 'Navigate to Dashboard', Icon: Activity, action: () => { onNavigate('dashboard'); onClose(); }, category: 'Navigation' },
+    { name: 'Navigate to Analytics', Icon: Server, action: () => { onNavigate('analytics'); onClose(); }, category: 'Navigation' },
+    { name: 'Navigate to Settings', Icon: Shield, action: () => { onNavigate('settings'); onClose(); }, category: 'Navigation' },
+    { name: 'Set Theme: Cyan Glow', Icon: Flame, action: () => { onThemeChange('cyan'); onClose(); }, category: 'Theme' },
+    { name: 'Set Theme: Emerald Pulse', Icon: Flame, action: () => { onThemeChange('emerald'); onClose(); }, category: 'Theme' },
+    { name: 'Set Theme: Neon Violet', Icon: Flame, action: () => { onThemeChange('violet'); onClose(); }, category: 'Theme' },
+    { name: 'Set Theme: Solar Amber', Icon: Flame, action: () => { onThemeChange('amber'); onClose(); }, category: 'Theme' },
+  ];
+
+  const filteredCommands = commands.filter(cmd => cmd.name.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-start justify-center pt-[15vh] px-4 animate-fadeIn">
+      <div className="absolute inset-0" onClick={onClose} />
+      <div className="w-full max-w-xl bg-zinc-950 border border-zinc-800/80 shadow-2xl rounded-xl z-10 overflow-hidden font-mono text-zinc-300">
+        <div className="p-4 flex items-center border-b border-zinc-800 gap-3">
+          <Search className={`h-5 w-5 ${accent.text}`} size={20}/>
+          <input autoFocus type="text" placeholder="Search system nodes, views, configuration..."
+            value={search} onChange={(e) => setSearch(e.target.value)}
+            className="flex-1 bg-transparent border-0 outline-none text-sm text-zinc-100 placeholder-zinc-600"/>
+          <kbd className="hidden sm:inline-flex items-center gap-1 bg-zinc-900 border border-zinc-800 text-zinc-500 rounded px-1.5 py-0.5 text-xs">ESC</kbd>
+          <button onClick={onClose} className="text-zinc-500 hover:text-zinc-200"><X className="h-4 w-4" size={16}/></button>
+        </div>
+        <div className="max-h-80 overflow-y-auto p-2 space-y-1 scrollbar-none">
+          {filteredCommands.length > 0 ? filteredCommands.map((cmd, index) => (
+            <button key={index} onClick={cmd.action}
+              className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-zinc-900/60 transition group text-left">
+              <div className="flex items-center gap-3">
+                <cmd.Icon className={`h-4 w-4 ${accent.text}`} size={16}/>
+                <span className="text-sm font-semibold">{cmd.name}</span>
+              </div>
+              <span className="text-zinc-600 uppercase border border-zinc-800 px-1.5 py-0.5 rounded bg-zinc-950" style={{fontSize:'0.65rem'}}>{cmd.category}</span>
+            </button>
+          )) : (
+            <div className="p-4 text-center text-zinc-600 text-sm flex items-center justify-center gap-2">
+              <Terminal className="h-4 w-4 text-zinc-800" size={16}/> Command not compiled.
+            </div>
+          )}
+        </div>
+        <div className="p-3 bg-zinc-900/20 border-t border-zinc-900 flex items-center justify-between text-zinc-500" style={{fontSize:'0.65rem'}}>
+          <div>Use <kbd className="bg-zinc-900 px-1 rounded border border-zinc-800">↑↓</kbd> to cycle</div>
+          <div>NEXUS MODULE SELECTOR</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Overview ──────────────────────────────────────────────────────────────────
+function Overview({ accent }) {
+  const [throughput, setThroughput] = React.useState(Array(12).fill(40));
+  const [nodes, setNodes] = React.useState([
+    { id: 'node-a1', name: 'EU-West Loadmaster', status: 'active', load: 45, uptime: '142h' },
+    { id: 'node-b2', name: 'US-East Mainframe', status: 'active', load: 82, uptime: '801h' },
+    { id: 'node-c4', name: 'AP-South Database Mirror', status: 'standby', load: 12, uptime: '4h' },
+  ]);
+  const [activeTask, setActiveTask] = React.useState(true);
+
+  React.useEffect(() => {
+    if (!activeTask) return;
+    const interval = setInterval(() => {
+      setThroughput(prev => [...prev.slice(1), Math.floor(25 + Math.random() * 60)]);
+      setNodes(prev => prev.map(node =>
+        node.status === 'active'
+          ? { ...node, load: Math.min(100, Math.max(10, node.load + (Math.random() * 12 - 6))) }
+          : node
+      ));
+    }, 1500);
+    return () => clearInterval(interval);
+  }, [activeTask]);
+
+  const maxVal = Math.max(...throughput, 1);
+
+  return (
+    <div className="p-8 space-y-8 font-mono select-none">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-900 pb-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-100 flex items-center gap-2">
+            <Layers className={`h-5 w-5 ${accent.text}`} size={20}/> Command Deck
+          </h1>
+          <p className="text-xs text-zinc-500 mt-1">Core processes supervision & edge-node task dispatcher.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button onClick={() => setActiveTask(!activeTask)}
+            className={`flex items-center gap-2 text-xs py-2 px-4 rounded-lg border font-bold transition duration-200 ${
+              activeTask ? 'bg-zinc-900/40 border-zinc-800 text-red-400 hover:bg-red-950/10 hover:border-red-900/30'
+                        : 'bg-zinc-900 border-zinc-800 text-emerald-400 hover:bg-emerald-950/10'
+            }`}>
+            {activeTask ? <Square className="h-3.5 w-3.5 fill-current" size={14}/> : <Play className="h-3.5 w-3.5 fill-current" size={14}/>}
+            {activeTask ? 'Suspend Core' : 'Initialize Core'}
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+        {[
+          { label: 'System Purity', value: '99.98%', desc: 'No active payload drop', Icon: Database },
+          { label: 'Requests/sec', value: activeTask ? `${(throughput[throughput.length - 1] * 23).toLocaleString()}` : '0', desc: 'Real-time throughput', Icon: Activity },
+          { label: 'Latency Node', value: '18ms', desc: 'Fast load resolution', Icon: Server },
+          { label: 'Network Integrity', value: 'Optimal', desc: 'Cluster nodes operational', Icon: Sliders },
+        ].map((stat, i) => (
+          <div key={i} className="bg-zinc-950 border border-zinc-900 hover:border-zinc-800 rounded-xl p-5 shadow-xl transition-all duration-300 relative group overflow-hidden">
+            <div className={`absolute top-0 right-0 p-3 text-zinc-800 transition`}>
+              <stat.Icon className="h-5 w-5 opacity-40" size={20}/>
+            </div>
+            <p className="text-zinc-500 uppercase tracking-wider font-semibold" style={{fontSize:'0.65rem'}}>{stat.label}</p>
+            <p className="text-xl font-bold text-zinc-100 mt-2 tracking-tight group-hover:translate-x-1 transition-transform">{stat.value}</p>
+            <p className="text-zinc-600 mt-2 flex items-center gap-1" style={{fontSize:'0.65rem'}}>{stat.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 lg:col-span-2 space-y-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-200">Continuous Flux Stream</h3>
+              <p className="text-zinc-500" style={{fontSize:'0.65rem'}}>Node data routing speeds</p>
+            </div>
+            <RefreshCw className="h-4 w-4 text-zinc-700 animate-spin opacity-50" size={16}/>
+          </div>
+          <div className="h-44 flex items-end gap-1.5 pt-4">
+            {throughput.map((val, i) => {
+              const heightPct = `${(val / maxVal) * 100}%`;
+              return (
+                <div key={i} className="flex-1 flex flex-col items-center group relative h-full justify-end">
+                  <div className="absolute bottom-full mb-1 hidden group-hover:block bg-zinc-900 border border-zinc-800 px-1.5 py-1 rounded font-mono text-zinc-300 z-10 whitespace-nowrap" style={{fontSize:'0.65rem'}}>
+                    {val} GB/s
+                  </div>
+                  <div style={{ height: heightPct }} className={`w-full ${accent.bg} opacity-20 group-hover:opacity-60 transition-all rounded-t-sm`}/>
+                  <div style={{ height: `calc(${heightPct} - 8px)` }} className={`w-full ${accent.bg} absolute bottom-0 left-0 right-0 group-hover:brightness-125 transition-all rounded-t-sm`}/>
+                </div>
+              );
+            })}
+          </div>
+          <div className="border-t border-zinc-900 pt-3 flex justify-between text-zinc-600" style={{fontSize:'0.65rem'}}>
+            <span>CORE_SYS_CLOCK: T-12s</span>
+            <span>CURRENT RECOVERY VALUE</span>
+          </div>
+        </div>
+
+        <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-200">Gateway Nodes</h3>
+              <p className="text-zinc-500" style={{fontSize:'0.65rem'}}>Instance status overview</p>
+            </div>
+            <div className="space-y-3">
+              {nodes.map((node) => (
+                <div key={node.id} className="border border-zinc-900 hover:border-zinc-800 bg-zinc-900/10 rounded-lg p-3 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-zinc-300">{node.name}</span>
+                    <span className={`font-semibold px-2 py-0.5 rounded-full border ${
+                      node.status === 'active' ? 'text-emerald-400 border-emerald-500/10 bg-emerald-500/5' : 'text-amber-400 border-amber-500/10 bg-amber-500/5'
+                    }`} style={{fontSize:'0.65rem'}}>
+                      {node.status}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-zinc-500" style={{fontSize:'0.65rem'}}>
+                    <span>Active Load: {Math.round(node.load)}%</span>
+                    <span>Uptime: {node.uptime}</span>
+                  </div>
+                  <div className="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
+                    <div className={`h-full ${node.load > 75 ? 'bg-red-500' : accent.bg} transition-all duration-500`} style={{ width: `${node.load}%` }}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-zinc-600 mt-4 border-t border-zinc-900 pt-3" style={{fontSize:'0.65rem'}}>
+            <AlertCircle className="h-3.5 w-3.5 text-zinc-500" size={14}/> Auto-balancer active on 2 tiers.
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-[#030304] border border-zinc-900 rounded-xl p-6 space-y-4">
+        <div className="flex justify-between items-center border-b border-zinc-900 pb-3">
+          <h3 className="text-sm font-bold text-zinc-300 flex items-center gap-2">
+            <Layers className={`h-4 w-4 ${accent.text}`} size={16}/> Live Activity Daemon
+          </h3>
+          <span className="text-zinc-500 uppercase" style={{fontSize:'0.65rem'}}>SYS_JOURNAL</span>
+        </div>
+        <div className="font-mono text-xs text-zinc-400 space-y-2 max-h-40 overflow-y-auto scrollbar-none">
+          <p className="flex items-center gap-2 text-zinc-600">
+            <span className="text-zinc-700">[14:02:11]</span> System initialized on server domain nexus-01.
+          </p>
+          {activeTask ? (
+            <>
+              <p className="flex items-center gap-2">
+                <span className="text-zinc-700">[14:02:32]</span>
+                <span className={`${accent.text} animate-pulse`}>[ALERT]</span>
+                High volume requests tracked at US-East gateway.
+              </p>
+              <p className="flex items-center gap-2 text-zinc-500">
+                <span className="text-zinc-700">[14:02:35]</span> Executed dynamic IP mapping block on 104.28.1.13
+              </p>
+            </>
+          ) : (
+            <p className="flex items-center gap-2 text-red-500/80">
+              <span className="text-zinc-700">[14:03:00]</span> [STANDBY] System operational routines suspended by Admin_01.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Analytics ─────────────────────────────────────────────────────────────────
+function Analytics({ accent }) {
+  const [dataPoints, setDataPoints] = React.useState([65, 45, 72, 89, 93, 102, 95]);
+  const [selectedMetric, setSelectedMetric] = React.useState('traffic');
+
+  const shiftData = () => {
+    setDataPoints(prev => prev.map(p => Math.max(10, Math.min(130, p + (Math.random() * 20 - 10)))));
+  };
+
+  const metrics = [
+    { id: 'traffic', label: 'Network Requests', val: '4,103K', Icon: Globe, change: '+12.4%', up: true },
+    { id: 'database', label: 'Query execution', val: '1.24 ms', Icon: Database, change: '-4.1%', up: false },
+    { id: 'security', label: 'Packet filtering', val: '100.00%', Icon: ShieldCheck, change: '0.0%', up: true },
+  ];
+
+  return (
+    <div className="p-8 space-y-8 font-mono select-none">
+      <div className="border-b border-zinc-900 pb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-100 flex items-center gap-2">
+            <Gauge className={`h-5 w-5 ${accent.text}`} size={20}/> Systems Telemetry
+          </h1>
+          <p className="text-xs text-zinc-500 mt-1">Data visualization endpoints and automated performance metrics.</p>
+        </div>
+        <div className="text-zinc-400 bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1 flex items-center gap-1.5 font-bold" style={{fontSize:'0.65rem'}}>
+          LIVE TELEMETRY ACTIVE
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {metrics.map((metric) => {
+          const isActive = selectedMetric === metric.id;
+          return (
+            <button key={metric.id} onClick={() => { setSelectedMetric(metric.id); shiftData(); }}
+              className={`p-5 rounded-xl border flex items-center justify-between transition-all duration-300 relative group text-left ${
+                isActive ? 'border-zinc-800 bg-zinc-900/60 shadow-xl' : 'border-zinc-900 bg-zinc-950 hover:bg-zinc-900/20'
+              }`}>
+              <div className="space-y-1">
+                <p className="font-semibold uppercase text-zinc-500" style={{fontSize:'0.65rem'}}>{metric.label}</p>
+                <p className="text-xl font-bold text-zinc-200 mt-1">{metric.val}</p>
+                <p className={`font-bold flex items-center gap-0.5 mt-2 ${metric.up ? 'text-emerald-400' : 'text-zinc-400'}`} style={{fontSize:'0.65rem'}}>
+                  {metric.up ? <ArrowUpRight className="h-3 w-3" size={12}/> : <ArrowDownRight className="h-3 w-3" size={12}/>}
+                  {metric.change} vs baseline
+                </p>
+              </div>
+              <div className={`p-3 rounded-lg bg-zinc-900 border border-zinc-800/80 ${isActive ? accent.text : 'text-zinc-500'}`}>
+                <metric.Icon className="h-5 w-5" size={20}/>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 lg:col-span-2 space-y-6">
+          <div className="flex justify-between items-center">
+            <h3 className="text-sm font-bold text-zinc-200 flex items-center gap-2">
+              <BarChart className={`h-4 w-4 ${accent.text}`} size={16}/> Temporal Resolution
+            </h3>
+            <span className="text-zinc-600" style={{fontSize:'0.65rem'}}>X-AXIS: NODE INTERVAL</span>
+          </div>
+
+          <div className="relative h-60 flex items-end justify-between px-2 pt-6 border-b border-zinc-900 border-dashed">
+            <div className="absolute inset-0 flex flex-col justify-between opacity-[0.03] pointer-events-none">
+              {[0,1,2,3].map(i => <div key={i} className="border-t border-zinc-100 w-full h-[1px]"/>)}
+            </div>
+            {dataPoints.map((val, idx) => {
+              const maxPoint = Math.max(...dataPoints, 1);
+              const heightPct = `${(val / maxPoint) * 80}%`;
+              return (
+                <div key={idx} className="w-[11%] flex flex-col items-center group relative cursor-pointer">
+                  <div style={{ height: heightPct }}
+                    className="w-full bg-zinc-900/60 border border-zinc-800 rounded-t-lg transition-all duration-300 flex items-end justify-center pb-2"
+                    onClick={() => shiftData()}>
+                    <span className="text-zinc-400 group-hover:text-zinc-100 font-bold transition-opacity" style={{fontSize:'0.65rem'}}>{Math.round(val)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-between text-zinc-600" style={{fontSize:'0.65rem'}}>
+            {['NODE_SET_01','NODE_SET_02','NODE_SET_03','NODE_SET_04','NODE_SET_05','NODE_SET_06','NODE_SET_07'].map(n => <span key={n}>{n}</span>)}
+          </div>
+        </div>
+
+        <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 flex flex-col justify-between">
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-zinc-200">Request Routing Distribution</h3>
+            <p className="text-zinc-500 font-mono" style={{fontSize:'0.65rem'}}>Routing analytics across global servers.</p>
+            <div className="space-y-4 pt-2">
+              {[
+                { name: 'Cache hits', percent: 64, color: accent.bg },
+                { name: 'Database Queries', percent: 21, color: 'bg-zinc-700' },
+                { name: 'Static Assets', percent: 15, color: 'bg-zinc-500' },
+              ].map((item, i) => (
+                <div key={i} className="space-y-1">
+                  <div className="flex justify-between text-xs font-mono">
+                    <span className="text-zinc-400">{item.name}</span>
+                    <span className="text-zinc-200 font-bold">{item.percent}%</span>
+                  </div>
+                  <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden">
+                    <div className={`h-full ${item.color}`} style={{ width: `${item.percent}%` }}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="text-zinc-500 border-t border-zinc-900 pt-4 mt-4 leading-relaxed" style={{fontSize:'0.65rem'}}>
+            SYSTEM RECOMMENDATION: <span className={`${accent.text} font-bold`}>Scale EU-West</span> infrastructure to maintain target 22ms latency benchmark.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Settings ──────────────────────────────────────────────────────────────────
+function SettingsView({ accent, onThemeChange }) {
+  const [apiKey, setApiKey] = React.useState('nx_live_51MvW4eA7B8Z9P0293kd8a...');
+  const [copied, setCopied] = React.useState(false);
+  const [diagnostics, setDiagnostics] = React.useState(true);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(apiKey).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleRegenKey = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = 'nx_live_';
+    for (let i = 0; i < 28; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+    setApiKey(result);
+  };
+
+  return (
+    <div className="p-8 space-y-8 font-mono select-none">
+      <div className="border-b border-zinc-900 pb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-100 flex items-center gap-2">
+          <Settings className={`h-5 w-5 ${accent.text}`} size={20}/> Configuration Core
+        </h1>
+        <p className="text-xs text-zinc-500 mt-1">Manage cloud API clusters and set global visual interface controls.</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 space-y-6">
+          <div className="flex items-center gap-2 border-b border-zinc-900 pb-3">
+            <Sliders className="h-4 w-4 text-zinc-400" size={16}/>
+            <h3 className="text-sm font-bold text-zinc-200">Interface Spectrum</h3>
+          </div>
+          <p className="text-zinc-500" style={{fontSize:'0.65rem'}}>Set default operational telemetry accent highlight.</p>
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            {[
+              { id: 'cyan', label: 'Cyan Glow', bg: 'bg-cyan-500' },
+              { id: 'emerald', label: 'Emerald Pulse', bg: 'bg-emerald-500' },
+              { id: 'violet', label: 'Neon Violet', bg: 'bg-violet-500' },
+              { id: 'amber', label: 'Solar Amber', bg: 'bg-amber-500' },
+            ].map((theme) => {
+              const isSelected = accent.name === theme.id;
+              return (
+                <button key={theme.id} onClick={() => onThemeChange(theme.id)}
+                  className={`flex items-center justify-between p-3 rounded-lg border text-xs font-bold transition duration-200 ${
+                    isSelected ? 'bg-zinc-900/60 border-zinc-800 text-zinc-200' : 'border-zinc-900 bg-transparent text-zinc-500 hover:bg-zinc-900/10'
+                  }`}>
+                  <span className="flex items-center gap-2">
+                    <span className={`h-2 w-2 rounded-full ${theme.bg}`}/>
+                    {theme.label}
+                  </span>
+                  {isSelected && <CheckCircle className={`h-4 w-4 ${accent.text}`} size={16}/>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 space-y-6">
+          <div className="flex items-center gap-2 border-b border-zinc-900 pb-3">
+            <Shield className="h-4 w-4 text-zinc-400" size={16}/>
+            <h3 className="text-sm font-bold text-zinc-200">System Gateway Keys</h3>
+          </div>
+          <p className="text-zinc-500" style={{fontSize:'0.65rem'}}>Cryptographic strings facilitating machine-to-machine integration.</p>
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-2">
+              <input type="password" readOnly value={apiKey}
+                className="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-xs text-zinc-300 select-all focus:outline-none"/>
+              <button onClick={handleCopy} title="Copy API key"
+                className="p-3.5 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition relative">
+                {copied ? <CheckCircle className="h-4 w-4 text-emerald-400" size={16}/> : <Copy className="h-4 w-4" size={16}/>}
+              </button>
+            </div>
+            <button onClick={handleRegenKey}
+              className="flex items-center gap-2 font-bold uppercase text-zinc-500 hover:text-zinc-300 transition duration-150" style={{fontSize:'0.65rem'}}>
+              <RefreshCw className="h-3.5 w-3.5" size={14}/> Regenerate secret payload key
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 space-y-6 lg:col-span-2">
+          <h3 className="text-sm font-bold text-zinc-200">Diagnostic Parameters</h3>
+          <div className="flex items-center justify-between p-3 border border-zinc-900/50 rounded-lg hover:bg-zinc-900/10">
+            <div>
+              <p className="text-xs font-bold text-zinc-300">Live Telemetry Overrides</p>
+              <p className="text-zinc-600 mt-1" style={{fontSize:'0.65rem'}}>Enable live connection monitoring on side nodes.</p>
+            </div>
+            <button onClick={() => setDiagnostics(!diagnostics)}
+              className={`w-11 h-6 rounded-full p-1 transition duration-300 ${diagnostics ? accent.bg : 'bg-zinc-800'} flex items-center relative`}>
+              <div className={`w-4 h-4 rounded-full bg-zinc-950 shadow-md transition duration-300 transform ${diagnostics ? 'translate-x-5' : 'translate-x-0'}`}/>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── App Root ──────────────────────────────────────────────────────────────────
+function App() {
+  const [phase, setPhase] = React.useState('auth');
+  const [view, setView] = React.useState('dashboard');
+  const [isPaletteOpen, setIsPaletteOpen] = React.useState(false);
+  const [selectedTheme, setSelectedTheme] = React.useState('cyan');
+
+  React.useEffect(() => {
+    const handlePaletteKey = (e) => {
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || e.key === '/') {
+        e.preventDefault();
+        setIsPaletteOpen(prev => !prev);
+      }
+      if (e.key === 'Escape') setIsPaletteOpen(false);
+    };
+    window.addEventListener('keydown', handlePaletteKey);
+    return () => window.removeEventListener('keydown', handlePaletteKey);
+  }, []);
+
+  const activeAccent = themeConfigs[selectedTheme];
+
+  if (phase === 'auth') return <Login onLogin={() => setPhase('onboarding')} accent={activeAccent}/>;
+  if (phase === 'onboarding') return <Onboarding onComplete={() => setPhase('ready')} accent={activeAccent}/>;
+
+  return (
+    <div className="flex bg-[#050508] min-h-screen text-zinc-300 antialiased overflow-x-hidden relative select-none">
+      <div className={`absolute top-0 right-1/4 w-96 h-96 blur-[180px] rounded-full opacity-[0.04] pointer-events-none ${activeAccent.bg}`}/>
+      <Sidebar currentView={view} onNavigate={(v) => setView(v)} accent={activeAccent}
+        onLogout={() => setPhase('auth')} openPalette={() => setIsPaletteOpen(true)}/>
+      <main className="flex-1 overflow-y-auto max-h-screen bg-[#020204]">
+        {view === 'dashboard' && <Overview accent={activeAccent}/>}
+        {view === 'analytics' && <Analytics accent={activeAccent}/>}
+        {view === 'settings' && <SettingsView accent={activeAccent} onThemeChange={setSelectedTheme}/>}
+      </main>
+      <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)}
+        accent={activeAccent} onThemeChange={(t) => setSelectedTheme(t)} onNavigate={(v) => setView(v)}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
